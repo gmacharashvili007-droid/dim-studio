@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+:root {
+  --font-en: 'Parkinsans', 'FiraGO', sans-serif;
+  --font-ka: 'FiraGO', 'Noto Sans Georgian', 'Parkinsans', sans-serif;
+  --font-active: var(--font-en);
+  --dim-bg: #010001;
+  --dim-fg: #FEFEFF;
+  --dim-accent: #ff3232;
+}
+
+html {
+  background-color: #010001;
+  color: #FEFEFF;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+html[lang="ka"] {
+  --font-active: var(--font-ka);
+}
+
+body {
+  background-color: #010001;
+  color: #FEFEFF;
+  font-family: var(--font-active);
+  overflow-x: clip;
+  margin: 0;
+}
+
+/* Georgian typography calibration: comfortable line-heights, subtle scale down, zero ascender/descender clipping */
+html[lang="ka"] body {
+  font-family: var(--font-ka);
+  line-height: 1.55;
+}
+
+html[lang="ka"] h1,
+html[lang="ka"] h2,
+html[lang="ka"] h3 {
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.dim-heading-en {
+  font-size: var(--dim-fs, inherit);
+  line-height: var(--dim-lh-en, 1.12);
+}
+
+html[lang="ka"] .dim-heading-ka-safe {
+  font-size: calc(var(--dim-fs, 1em) * 0.88);
+  line-height: 1.22;
+  padding-top: 0.08em;
+  padding-bottom: 0.14em;
+}
+
+/* Safe clip-free text wrapper for animated characters / headlines */
+.dim-text-safe {
+  padding-block: 0.1em;
+}
+
+/* Ensure custom font utility always follows active language */
+.font-studio {
+  font-family: var(--font-active);
+}
+
+/* Smooth scrollbar aesthetics on dark studio canvas */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #010001;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 50, 50, 0.6);
+}

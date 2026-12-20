@@ -1,0 +1,1402 @@
+## Environment
+
+This template is structured for a Next.js project with the App Router:
+
+- File paths use /components/... and /app/page.tsx
+- Components use the "use client" directive
+- Imports use the @/components/... path alias
+- Tailwind CSS for styling
+- framer-motion for animations
+- lucide-react for icons
+
+If you support this exact structure, apply the files below as written.
+
+If your builder uses a different structure (e.g. /src directory, Pages
+Router, or Vite + React), adapt the file paths and entry point — but
+keep every component file's CODE 100% IDENTICAL to what's provided
+below. Do not rewrite, refactor, or reinterpret any component.
+
+The only adaptations allowed are:
+- File paths (e.g. /src/components/... instead of /components/...)
+- Entry point file (e.g. src/App.tsx instead of app/page.tsx)
+- Removing "use client" directives if your builder doesn't use Next.js
+- Replacing the @/components/... alias with the correct relative path
+- Replacing Next.js-specific imports (e.g. next/image, next/link) with
+  standard equivalents (<img>, <a>) — only if your builder doesn't
+  support Next.js
+- Installing any missing dependencies via your builder's package manager
+  before applying the files
+
+Everything else — JSX, hooks, component names, default exports, props,
+className values, animations, styling, logic — stays exactly as written.
+The output must run without any errors.
+
+If your builder cannot support React + JSX at all, stop and tell the user
+before proceeding.
+
+## Add Template: Video & Photography Agency Landing Page
+
+### File 1 of 6: /components/templates/video-photography-agency-landing-page/Photographer Studio Header.tsx
+
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useMotionValue, useSpring, useTransform, useScroll, useAnimationFrame, useVelocity, useMotionValueEvent } from 'framer-motion';
+
+// --- DATA ---
+const baseAssets = [
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%201.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%201.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%202.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%202.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%203.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%203.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%204.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%204.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%205.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%205.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%206.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%206.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%207.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%207.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%208.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%208.png" }
+];
+
+const totalCards = 16;
+const cardsData = Array.from({ length: totalCards }).map((_, i) => ({
+  id: i,
+  ...baseAssets[i % baseAssets.length]
+}));
+
+// --- HELIX CARD COMPONENT ---
+const HelixCard = ({ card, index, globalTime, skewAmount, isMobile, isTablet, radius, ySpacing }: { card: any, index: number, globalTime: any, skewAmount: any, isMobile: boolean, isTablet: boolean, radius: number, ySpacing: number }) => {
+  const totalHeight = totalCards * ySpacing;
+  const spiralHeight = isMobile ? 800 : 1000; 
+  
+  const rawY = useTransform(globalTime, (t: number) => (index * ySpacing) - t);
+  const y = useTransform(rawY, (ry: number) => ((ry % totalHeight) + totalHeight) % totalHeight - (totalHeight / 2));
+  const angle = useTransform(y, (yVal: number) => (yVal / spiralHeight) * Math.PI * 2);
+  const x = useTransform(angle, (a: number) => Math.sin(a) * radius);
+  const z = useTransform(angle, (a: number) => Math.cos(a) * radius);
+  const rY = useTransform(angle, (a: number) => (a * 180 / Math.PI) + (Math.sin(a) * -25));
+  const rZ = useTransform(angle, (a: number) => Math.sin(a) * -15);
+  const rX = useTransform(angle, (a: number) => Math.sin(a) * 10);
+
+  const scale = useTransform(z, (zVal: number) => {
+    const progress = (zVal + radius) / (radius * 2); 
+    return 0.70 + (progress * 0.20); 
+  });
+
+  const opacity = useTransform(y, (yVal: number) => {
+    const angle = (yVal / spiralHeight) * Math.PI * 2;
+    const zVal = Math.cos(angle) * radius;
+    const progress = (zVal + radius) / (radius * 2);
+    let depthFade = 0.4 + (progress * 0.6);
+    let heightFade = 1 - Math.pow(Math.abs(yVal / (totalHeight / 2)), 16);
+    if (heightFade < 0) heightFade = 0;
+    return depthFade * heightFade;
+  });
+  
+  const zIndex = useTransform(z, zVal => Math.round(zVal));
+
+  return (
+    <motion.div
+      style={{
+        position: 'absolute',
+        x, y, z, rotateY: rY, rotateZ: rZ, rotateX: rX, scale, opacity, zIndex,
+        skewY: skewAmount,
+        width: isMobile ? '65vw' : isTablet ? '35vw' : '18vw', 
+        height: isMobile ? '45vw' : isTablet ? '25vw' : '13vw', 
+        borderRadius: isMobile ? 12 : 20,
+        overflow: 'hidden',
+        boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
+        transformOrigin: 'center center',
+      }}
+    >
+      {card.type === 'video' && !card.src.endsWith('.avif') ? (
+        <video 
+          src={card.src}
+          autoPlay loop muted playsInline
+          style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
+        />
+      ) : (
+        <div style={{
+          width: '100%', height: '100%',
+          backgroundImage: `url("${card.src}")`,
+          backgroundSize: 'cover', backgroundPosition: 'center',
+        }} />
+      )}
+    </motion.div>
+  );
+}
+
+// --- 3D SCROLL GALLERY SECTION ---
+export default function ThreeDScrollGallery() {
+  const [dimensions, setDimensions] = useState({ width: typeof window !== 'undefined' ? window.innerWidth : 1600, height: typeof window !== 'undefined' ? window.innerHeight : 900 });
+
+  useEffect(() => {
+    const handleResize = () => setDimensions({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const isMobile = dimensions.width <= 768;
+  const isTablet = dimensions.width > 768 && dimensions.width <= 1024;
+  
+  const radius = isMobile ? 180 : isTablet ? 350 : 550;
+  const ySpacing = isMobile ? 140 : isTablet ? 120 : 95;
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress, scrollY } = useScroll({ target: containerRef, offset: ["start end", "end start"] });
+  const scrollVelocity = useVelocity(scrollYProgress);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 50, stiffness: 400 });
+  const skewAmount = useTransform(smoothVelocity, [-0.5, 0, 0.5], [15, 0, -15]);
+
+  const windowWidth = typeof window !== 'undefined' ? window.innerWidth : 1600;
+  
+  const globalTime = useMotionValue(0);
+  const lastScroll = useRef(0);
+  
+  useAnimationFrame((t, delta) => {
+    const currentScroll = scrollYProgress.get();
+    const scrollDelta = currentScroll - lastScroll.current;
+    lastScroll.current = currentScroll;
+    
+    let step = (delta * 0.025); 
+    step += scrollDelta * 2000; 
+    
+    globalTime.set(globalTime.get() + step);
+  });
+
+  // Nav scroll hide/reveal logic
+  const [navHidden, setNavHidden] = useState(false);
+  const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
+
+  useMotionValueEvent(scrollY, "change", () => {
+    setNavHidden(true);
+    if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+    scrollTimeout.current = setTimeout(() => {
+      setNavHidden(false);
+    }, 200);
+  });
+
+  // Nav Styles
+  const navContainerStyle: React.CSSProperties = {
+    position: 'absolute', top: '30px', left: '50%', transform: 'translateX(-50%)',
+    display: 'flex', flexDirection: 'row', alignItems: 'center',
+    padding: '6px 10px', gap: '14px',
+    background: 'rgba(0, 0, 0, 0.15)', backdropFilter: 'blur(4px)',
+    borderRadius: '8px', zIndex: 100, border: '1px solid rgba(255, 255, 255, 0.1)',
+    width: isMobile ? 'calc(100% - 40px)' : 'auto',
+    justifyContent: isMobile ? 'space-between' : 'center',
+  };
+
+  const NavItem = ({ title, isContact }: { title: string, isContact?: boolean }) => (
+    <motion.div 
+      initial="rest"
+      whileHover="hover"
+      animate="rest"
+      variants={{
+        rest: { backgroundColor: isContact ? '#FEFEFF' : 'rgba(255, 255, 255, 0.1)', color: isContact ? '#010001' : '#FEFEFF' },
+        hover: { backgroundColor: isContact ? '#ff3232' : '#FEFEFF', color: isContact ? '#FEFEFF' : '#010001' }
+      }}
+      transition={{ duration: 0.3 }}
+      style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '5px 12px', borderRadius: '8px', cursor: 'pointer' }}
+    >
+      <div style={{ height: '20px', overflow: 'hidden', position: 'relative' }}>
+        <motion.div 
+          variants={{
+            rest: { y: 0 },
+            hover: { y: -20 }
+          }}
+          transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          style={{ display: 'flex', flexDirection: 'column' }}
+        >
+          <div style={{ fontSize: '15px', fontWeight: 500, lineHeight: '20px', height: '20px' }}>{title}</div>
+          <div style={{ fontSize: '15px', fontWeight: 500, lineHeight: '20px', height: '20px' }}>{title}</div>
+        </motion.div>
+      </div>
+    </motion.div>
+  );
+
+  return (
+    <div ref={containerRef} style={{ width: '100%', height: '350vh', backgroundColor: '#010001', position: 'relative', fontFamily: "'Parkinsans', sans-serif" }}>
+       {/* Sticky Inner Container */}
+       <div style={{ position: 'sticky', top: 0, width: '100%', height: '100vh', overflow: 'hidden' }}>
+        
+        {/* Navigation */}
+        <motion.div 
+          animate={{ y: navHidden ? -100 : 0, opacity: navHidden ? 0 : 1, x: '-50%' }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          style={navContainerStyle as any}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 23, position: 'relative' }}>
+            <img src="https://cdn.jiro.build/Photographer%20Portfolio/Images/Photo%20Logo.svg" alt="Photographer Logo" style={{ height: '100%' }} />
+            <motion.div 
+              animate={{ opacity: [1, 0.2, 1] }}
+              transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+              style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', width: '4.5px', height: '4.5px', backgroundColor: '#ff3232', borderRadius: '50%', boxShadow: '0 0 6px #ff3232' }}
+            />
+          </div>
+          {isMobile ? (
+            <div style={{ width: 24, height: 16, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', cursor: 'pointer', marginRight: 4 }}>
+              <div style={{ width: '100%', height: 2, backgroundColor: '#fff', borderRadius: 2 }} />
+              <div style={{ width: '100%', height: 2, backgroundColor: '#fff', borderRadius: 2 }} />
+              <div style={{ width: '100%', height: 2, backgroundColor: '#fff', borderRadius: 2 }} />
+            </div>
+          ) : (
+            <div style={{ display: 'flex', gap: '5px' }}>
+              {['Home', 'Portfolio', 'About', 'Services'].map(item => <NavItem key={item} title={item} />)}
+              <NavItem title="Contact" isContact />
+            </div>
+          )}
+        </motion.div>
+        
+        {/* Decorative Vertical Ruler Patterns */}
+        <div style={{ position: 'absolute', top: '50%', left: 0, width: 80, height: 2, background: '#ff3232', zIndex: 6, transform: 'translateY(-50%)' }} />
+        <div style={{ position: 'absolute', top: '-10vh', bottom: '-10vh', left: 0, width: 80, zIndex: 5, overflow: 'hidden', opacity: 0.15, pointerEvents: 'none' }}>
+          <motion.div style={{ display: 'flex', flexDirection: 'column', width: '100%', y: useTransform(globalTime, t => (t * 4) % 200) }}>
+            {Array.from({ length: 150 }).map((_, i) => (
+              <div key={`left-${i}`} style={{ height: 20, display: 'flex', alignItems: 'center', justifyContent: 'flex-start' }}>
+                <div style={{ height: 2, width: i % 10 === 0 ? 80 : i % 5 === 0 ? 50 : 25, background: '#fff' }} />
+              </div>
+            ))}
+          </motion.div>
+        </div>
+        
+        <div style={{ position: 'absolute', top: '50%', right: 0, width: 80, height: 2, background: '#ff3232', zIndex: 6, transform: 'translateY(-50%)' }} />
+        <div style={{ position: 'absolute', top: '-10vh', bottom: '-10vh', right: 0, width: 80, zIndex: 5, overflow: 'hidden', opacity: 0.15, pointerEvents: 'none' }}>
+          <motion.div style={{ display: 'flex', flexDirection: 'column', width: '100%', y: useTransform(globalTime, t => (t * 4) % 200) }}>
+            {Array.from({ length: 150 }).map((_, i) => (
+              <div key={`right-${i}`} style={{ height: 20, display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                <div style={{ height: 2, width: i % 10 === 0 ? 80 : i % 5 === 0 ? 50 : 25, background: '#fff' }} />
+              </div>
+            ))}
+          </motion.div>
+        </div>
+        
+        {/* The 3D Vertical Helix Gallery */}
+        <div style={{ position: 'absolute', inset: 0, perspective: '2000px', zIndex: 10 }}>
+          <motion.div 
+             style={{ 
+               position: 'absolute', inset: 0, transformStyle: 'preserve-3d', 
+               display: 'flex', justifyContent: 'center', alignItems: 'center',
+             }}
+          >
+             {cardsData.map((card, i) => (
+               <HelixCard key={card.id} card={card} index={i} globalTime={globalTime} skewAmount={skewAmount} isMobile={isMobile} isTablet={isTablet} radius={radius} ySpacing={ySpacing} />
+             ))}
+          </motion.div>
+        </div>
+       </div>
+    </div>
+  )
+}
+
+
+### File 2 of 6: /components/templates/video-photography-agency-landing-page/About Us.tsx
+
+import React, { useEffect, useState, useRef } from 'react';
+import { motion, useMotionValue, useSpring, useMotionTemplate, useTransform, useScroll } from 'framer-motion';
+
+// --- MAIN HEADER COMPONENT ---
+export default function Header() {
+  const [dimensions, setDimensions] = useState({ width: typeof window !== 'undefined' ? window.innerWidth : 1600, height: typeof window !== 'undefined' ? window.innerHeight : 900 });
+
+  useEffect(() => {
+    const handleResize = () => setDimensions({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const isMobile = dimensions.width <= 768;
+
+  // 1. Mouse Tracking Logic for Parallax
+  const cursorX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 800);
+  const cursorY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 500);
+
+  const springConfig = { damping: 25, stiffness: 120 };
+  const cursorXSpring = useSpring(cursorX, springConfig);
+  const cursorYSpring = useSpring(cursorY, springConfig);
+
+  const windowWidth = typeof window !== 'undefined' ? window.innerWidth : 1600;
+  
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"]
+  });
+
+  const expand = useTransform(scrollYProgress, [0.15, 0.8], [0, 3000]);
+  const elementsOpacity = useTransform(scrollYProgress, [0.15, 0.4], [1, 0]);
+  const hudWidth = useTransform(scrollYProgress, [0.15, 0.8], [340, 6340]);
+  const hudHeight = useTransform(scrollYProgress, [0.15, 0.8], [260, 6260]);
+
+  const rulerX = useTransform(cursorXSpring, [0, windowWidth], [200, -200]);
+  const clipPath = useMotionTemplate`inset(calc(${cursorYSpring}px - 130px - ${expand}px) calc(100% - (${cursorXSpring}px + 170px + ${expand}px)) calc(100% - (${cursorYSpring}px + 130px + ${expand}px)) calc(${cursorXSpring}px - 170px - ${expand}px))`;
+
+  useEffect(() => {
+    if (!document.getElementById('parkinsans-font')) {
+      const link = document.createElement('link');
+      link.id = 'parkinsans-font';
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;500;600&display=swap';
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    cursorX.set(e.clientX - rect.left);
+    cursorY.set(e.clientY - rect.top);
+  };
+
+  const handleMouseLeave = () => {
+    cursorX.set(windowWidth / 2);
+    cursorY.set(dimensions.height / 2);
+  };
+
+  const CameraHUD = () => (
+    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 15, color: '#fff' }}>
+      <div style={{ position: 'absolute', top: 40, left: 40, width: 24, height: 24, borderTop: '1px solid rgba(255,255,255,0.7)', borderLeft: '1px solid rgba(255,255,255,0.7)' }} />
+      <div style={{ position: 'absolute', top: 40, right: 40, width: 24, height: 24, borderTop: '1px solid rgba(255,255,255,0.7)', borderRight: '1px solid rgba(255,255,255,0.7)' }} />
+      <div style={{ position: 'absolute', bottom: 40, left: 40, width: 24, height: 24, borderBottom: '1px solid rgba(255,255,255,0.7)', borderLeft: '1px solid rgba(255,255,255,0.7)' }} />
+      <div style={{ position: 'absolute', bottom: 40, right: 40, width: 24, height: 24, borderBottom: '1px solid rgba(255,255,255,0.7)', borderRight: '1px solid rgba(255,255,255,0.7)' }} />
+      <div style={{ position: 'absolute', top: '50%', left: 40, transform: 'translateY(-50%)', fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9 }}>ISO 100</div>
+      <div style={{ position: 'absolute', top: '50%', right: 40, transform: 'translateY(-50%)', fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9 }}>AWB •</div>
+      <div style={{ position: 'absolute', bottom: 120, left: 40, fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9 }}>1/100 <span style={{marginLeft: 12}}>F2.8</span></div>
+      <div style={{ position: 'absolute', bottom: 30, left: '50%', transform: 'translateX(-50%)', width: '80%', maxWidth: '800px', height: 15, overflow: 'hidden', opacity: 0.5, maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)', WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)' }}>
+        <motion.div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '200%', marginLeft: '-50%', height: '100%', x: rulerX }}>
+          {Array.from({ length: 121 }).map((_, i) => (<div key={i} style={{ width: 1, height: i % 10 === 0 ? 12 : i % 5 === 0 ? 8 : 4, background: i === 60 ? '#fe3233' : '#fff' }} />))}
+        </motion.div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div ref={containerRef} style={{ width: '100%', height: '300vh', position: 'relative' }}>
+      <div 
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{ width: '100%', height: '100vh', backgroundColor: '#010001', position: 'sticky', top: 0, fontFamily: "'Parkinsans', sans-serif", overflow: 'hidden' }}
+      >
+
+      {/* 2D Interactive UI Layer (Highest) */}
+      <div style={{ position: 'absolute', inset: 0, zIndex: 20, pointerEvents: 'none' }}>
+        {/* Blurred Background Layer behind Text */}
+        <img 
+          src="https://cdn.jiro.build/Photographer%20Portfolio/videos/Header%20Section%20main%20Video.avif"
+          style={{ position: 'absolute', inset: -40, width: 'calc(100% + 80px)', height: 'calc(100% + 80px)', objectFit: 'cover', filter: 'blur(24px)', zIndex: 1 }} 
+        />
+        
+        {/* Sharp Layer clipped to cursor */}
+        <motion.img 
+          src="https://cdn.jiro.build/Photographer%20Portfolio/videos/Header%20Section%20main%20Video.avif"
+          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', clipPath: clipPath, zIndex: 2, willChange: 'clip-path' }} 
+        />
+        
+        {/* Text and HUDs */}
+        <motion.div style={{ position: 'absolute', inset: 0, zIndex: 10, color: '#fff', opacity: elementsOpacity }}>
+          <CameraHUD />
+          <div style={{ position: 'absolute', bottom: '100px', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', zIndex: 30, textShadow: '0px 4px 20px rgba(0,0,0,0.5)' }}>
+            <div style={{ fontSize: '16px', letterSpacing: '2px', textTransform: 'uppercase', fontWeight: 500, opacity: 0.9 }}>Photographer & Videographer</div>
+            <h1 style={{ fontWeight: 500, fontSize: 'clamp(40px, 5vw, 72px)', lineHeight: '1.2', margin: 0, textAlign: 'center' }}>Where Love Becomes Art.</h1>
+          </div>
+        </motion.div>
+          
+        <motion.div style={{ position: 'absolute', top: 0, left: 0, x: cursorXSpring, y: cursorYSpring, width: hudWidth, height: hudHeight, translateX: '-50%', translateY: '-50%', pointerEvents: 'none', zIndex: 20 }}>
+            <div style={{ position: 'absolute', top: 0, left: 0, width: 16, height: 16, borderTop: '2px solid #fff', borderLeft: '2px solid #fff' }} />
+            <div style={{ position: 'absolute', top: 0, right: 0, width: 16, height: 16, borderTop: '2px solid #fff', borderRight: '2px solid #fff' }} />
+            <div style={{ position: 'absolute', bottom: 0, left: 0, width: 16, height: 16, borderBottom: '2px solid #fff', borderLeft: '2px solid #fff' }} />
+            <div style={{ position: 'absolute', bottom: 0, right: 0, width: 16, height: 16, borderBottom: '2px solid #fff', borderRight: '2px solid #fff' }} />
+            <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }}>
+              <div style={{ position: 'absolute', width: 24, height: 1.5, background: '#fff', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }} />
+              <div style={{ position: 'absolute', width: 1.5, height: 24, background: '#fff', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }} />
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+### File 3 of 6: /components/templates/video-photography-agency-landing-page/Our Stories.tsx
+
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useInView } from 'framer-motion';
+import Matter from 'matter-js';
+
+// --- DATA ---
+const baseAssets = [
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%201.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%201.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%202.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%202.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%203.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%203.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%204.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%204.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%205.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%205.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%206.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%206.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%207.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%207.png" },
+  { type: 'video', src: "https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%208.avif" },
+  { type: 'image', src: "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%208.png" }
+];
+
+export default function OurStories() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const isInView = useInView(sectionRef, { once: false, amount: 0.3 }); // Trigger when 30% visible
+  
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<Matter.Engine | null>(null);
+  const bubbleRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [bubbles, setBubbles] = useState<{ id: number; body: Matter.Body; asset: any; size: number }[]>([]);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({
+        x: (e.clientX / window.innerWidth - 0.5) * 20,
+        y: (e.clientY / window.innerHeight - 0.5) * 20,
+      });
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  useEffect(() => {
+    if (!sceneRef.current) return;
+    const { Engine, World, Bodies, Mouse, MouseConstraint, Events } = Matter;
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    const engine = Engine.create();
+    engine.gravity.y = 0; // Zero gravity, we use attractor
+    engine.gravity.x = 0;
+    engineRef.current = engine;
+    
+    // Boundaries to keep them on screen (so they don't fall out the bottom or right)
+    const wallOptions = { isStatic: true, render: { visible: false }, restitution: 0.5 };
+    const walls = [
+      Bodies.rectangle(width / 2, -50, width, 100, wallOptions),
+      Bodies.rectangle(width / 2, height + 50, width, 100, wallOptions),
+      Bodies.rectangle(-50, height / 2, 100, height, wallOptions),
+      Bodies.rectangle(width + 50, height / 2, 100, height, wallOptions)
+    ];
+    World.add(engine.world, walls);
+
+    // Create Bubbles (We won't add them to the world yet)
+    const bubbleData = baseAssets.map((asset, i) => {
+      const size = Math.random() * 60 + 60; // Smaller size
+      
+      // Initialize them off-screen right
+      const x = width + 200;
+      const y = height / 2;
+      
+      const body = Bodies.circle(x, y, size / 2, {
+        restitution: 1.05, // Extra bouncy so they ricochet and spread out
+        friction: 0.0,     // No friction so they don't stick together
+        frictionAir: 0.002, // Very low air resistance so they fly across the screen
+        density: 0.04,
+        render: { visible: false }
+      });
+      
+      return { id: i, body, asset, size };
+    });
+
+    setBubbles(bubbleData);
+
+    // Mouse Interaction
+    const mouse = Mouse.create(sceneRef.current);
+    const mouseConstraint = MouseConstraint.create(engine, {
+      mouse: mouse,
+      constraint: {
+        stiffness: 0.2,
+        render: { visible: false }
+      }
+    });
+    World.add(engine.world, mouseConstraint);
+
+    // Forces (Slow random drift only)
+    Events.on(engine, 'beforeUpdate', () => {
+      bubbleData.forEach((b) => {
+        const body = b.body;
+        if (mouseConstraint.body === body) return; // Don't push the one being dragged
+        
+        // Very soft random drift so they continuously separate themselves
+        if (Math.random() < 0.02) { 
+          Matter.Body.applyForce(body, body.position, {
+            x: (Math.random() - 0.5) * 0.0004 * body.mass,
+            y: (Math.random() - 0.5) * 0.0004 * body.mass
+          });
+        }
+      });
+    });
+
+    // Run Engine Loop & Sync DOM directly
+    let animationFrameId: number;
+    const run = () => {
+      Engine.update(engine, 1000 / 60);
+      
+      bubbleData.forEach((b, i) => {
+        const node = bubbleRefs.current[i];
+        if (node) {
+          node.style.transform = `translate(-50%, -50%) translate(${b.body.position.x}px, ${b.body.position.y}px) rotate(${b.body.angle}rad)`;
+        }
+      });
+      animationFrameId = requestAnimationFrame(run);
+    };
+    run();
+
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+      Engine.clear(engine);
+    };
+  }, []);
+
+  // When the section comes into view, add the bubbles one by one!
+  const hasSpawned = useRef(false);
+  const spawnIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (!isInView && engineRef.current) {
+      // User scrolled away: reset everything so it plays again!
+      hasSpawned.current = false;
+      if (spawnIntervalRef.current) clearInterval(spawnIntervalRef.current);
+      // Remove all bubbles from the active world
+      Matter.World.remove(engineRef.current.world, bubbles.map(b => b.body));
+      
+    } else if (isInView && engineRef.current && bubbles.length > 0 && !hasSpawned.current) {
+      // User scrolled into view: start the sequence!
+      hasSpawned.current = true;
+      
+      let index = 0;
+      spawnIntervalRef.current = setInterval(() => {
+        if (index >= bubbles.length) {
+          if (spawnIntervalRef.current) clearInterval(spawnIntervalRef.current);
+          return;
+        }
+        
+        const body = bubbles[index].body;
+        
+        // Reset velocity in case they were moving from a previous scroll
+        Matter.Body.setVelocity(body, { x: 0, y: 0 });
+        Matter.Body.setAngularVelocity(body, 0);
+
+        // Set position to middle-right edge before adding
+        Matter.Body.setPosition(body, { 
+          x: window.innerWidth + 50, 
+          y: window.innerHeight * 0.5 + (Math.random() * 400 - 200) 
+        });
+        
+        // Add to world
+        Matter.World.add(engineRef.current!.world, body);
+        
+        // Strong scatter force to shoot them across the entire screen!
+        Matter.Body.applyForce(body, body.position, {
+          x: -(0.04 + Math.random() * 0.06) * body.mass,
+          y: (Math.random() - 0.5) * 0.06 * body.mass
+        });
+        
+        index++;
+      }, 150); // Spawn one every 150ms like water pouring
+    }
+  }, [isInView, bubbles]);
+
+
+  return (
+    <section ref={sectionRef} style={{
+      position: 'relative',
+      width: '100%',
+      height: '100vh',
+      backgroundColor: '#000001', // Solid black background
+      overflow: 'hidden',
+      fontFamily: "'Parkinsans', sans-serif",
+      color: '#FFFEFF'
+    }}>
+      
+      {/* --- MATTER.JS PHYSICS RUBBER SPHERES --- */}
+      <div 
+        ref={sceneRef} 
+        style={{ 
+          position: 'absolute', inset: 0, zIndex: 5, 
+        }}
+      >
+        {bubbles.map((b, i) => (
+          <div
+            key={b.id}
+            ref={el => bubbleRefs.current[i] = el}
+            style={{
+              position: 'absolute',
+              top: 0, left: 0,
+              width: b.size,
+              height: b.size,
+              borderRadius: '50%',
+              overflow: 'hidden',
+              boxShadow: '0 10px 25px rgba(0,0,0,0.6)',
+              cursor: 'grab',
+              backgroundColor: '#111'
+            }}
+          >
+            {/* Glossy 3D Glass Bubble Overlay */}
+            <div style={{ 
+              position: 'absolute', inset: 0, borderRadius: '50%', 
+              background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 45%), radial-gradient(circle at 75% 75%, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 60%)',
+              boxShadow: 'inset 0 0 15px rgba(255,255,255,0.3), inset -10px -20px 30px rgba(0,0,0,0.3)',
+              zIndex: 2, pointerEvents: 'none' 
+            }} />
+            
+            {b.asset.type === 'video' && !b.asset.src.endsWith('.avif') ? (
+              <video 
+                src={b.asset.src} autoPlay loop muted playsInline
+                style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(1.1)', pointerEvents: 'none' }}
+              />
+            ) : (
+              <div style={{
+                width: '100%', height: '100%',
+                backgroundImage: `url("${b.asset.src}")`,
+                backgroundSize: 'cover', backgroundPosition: 'center',
+                transform: 'scale(1.1)',
+                pointerEvents: 'none'
+              }} />
+            )}
+          </div>
+        ))}
+      </div>
+
+
+      {/* --- FOREGROUND CONTENT --- */}
+      <div style={{ position: 'absolute', inset: 0, zIndex: 10, padding: 'clamp(20px, 4vw, 60px)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', pointerEvents: 'none' }}>
+        
+        {/* Top Left: Where Moments */}
+        <motion.h1 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false, amount: 0.2 }}
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.5 } }
+          }}
+          style={{ 
+            fontSize: 'clamp(50px, 8vw, 130px)', 
+            fontWeight: 400, 
+            lineHeight: 1, 
+            margin: 0,
+            letterSpacing: '-0.03em'
+          }}
+        >
+          {"Where Moments".split("").map((char, i) => (
+            <motion.span 
+              key={i} 
+              style={{ display: 'inline-block' }}
+              variants={{
+                hidden: { opacity: 0, y: 20 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
+              }}
+            >
+              {char === " " ? "\u00A0" : char}
+            </motion.span>
+          ))}
+        </motion.h1>
+
+        {/* Bottom Section: Text and Become Memories */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '40px' }}>
+          
+          {/* Bottom Left: Paragraph */}
+          <motion.div 
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 1, delay: 1.0, ease: "easeOut" }} // delayed to appear after text reveals
+            style={{ maxWidth: '480px' }}
+          >
+            <p style={{ fontSize: '16px', lineHeight: 1.6, color: 'rgba(255, 255, 255, 0.8)', margin: '0 0 20px 0', letterSpacing: '0.01em', pointerEvents: 'auto' }}>
+              Photography and videography are more than just capturing moments — they are about freezing emotion and storytelling in its purest form, anticipating the perfect shot before it happens.
+            </p>
+            <p style={{ fontSize: '16px', lineHeight: 1.6, color: 'rgba(255, 255, 255, 0.8)', margin: 0, letterSpacing: '0.01em', pointerEvents: 'auto' }}>
+              One vision, every medium: cinematic, digital, and beyond. No boundaries, no limits — just artistry that keeps pace with the way you see the world.
+            </p>
+          </motion.div>
+
+          {/* Bottom Right: Become Memories. */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+            <motion.h2 
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, amount: 0.2 }}
+              variants={{
+                hidden: { opacity: 0 },
+                visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 1.0 } }
+              }}
+              style={{ 
+                fontSize: 'clamp(40px, 6vw, 90px)', 
+                fontWeight: 400, 
+                lineHeight: 0.8, 
+                margin: '0 0 -10px 0',
+                paddingRight: '15px'
+              }}
+            >
+              {"Become".split("").map((char, i) => (
+                <motion.span 
+                  key={i} 
+                  style={{ display: 'inline-block' }}
+                  variants={{
+                    hidden: { opacity: 0, y: 20 },
+                    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
+                  }}
+                >
+                  {char === " " ? "\u00A0" : char}
+                </motion.span>
+              ))}
+            </motion.h2>
+            
+            <motion.h1 
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, amount: 0.2 }}
+              variants={{
+                hidden: { opacity: 0 },
+                visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 1.5 } }
+              }}
+              style={{ 
+                fontSize: 'clamp(70px, 10vw, 160px)', 
+                fontWeight: 400, 
+                lineHeight: 0.8, 
+                margin: 0,
+                letterSpacing: '-0.04em',
+                background: 'linear-gradient(180deg, #FFFEFF 20%, rgba(255, 255, 255, 0) 100%)',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                backgroundClip: 'text',
+                color: 'transparent'
+              }}
+            >
+              {"Memories.".split("").map((char, i) => (
+                <motion.span 
+                  key={i} 
+                  style={{ display: 'inline-block' }}
+                  variants={{
+                    hidden: { opacity: 0, y: 20 },
+                    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
+                  }}
+                >
+                  {char === " " ? "\u00A0" : char}
+                </motion.span>
+              ))}
+            </motion.h1>
+          </div>
+        </div>
+
+      </div>
+
+      {/* --- CENTER LOGO --- */}
+      <motion.div 
+        style={{ 
+          position: 'absolute', 
+          top: '50%', 
+          left: '50%', 
+          transform: 'translate(-50%, -50%)',
+          zIndex: 20,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          x: mousePosition.x * 2,
+          y: mousePosition.y * 2,
+          pointerEvents: 'none'
+        }}
+      >
+        <div style={{ position: 'relative', height: '35px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <img src="https://cdn.jiro.build/Photographer%20Portfolio/Images/Photo%20Logo.svg" alt="Photographer Logo" style={{ height: '100%', filter: 'brightness(0) invert(1)' }} />
+          
+          {/* Emergency Light Blinking Dot in the center of the logo */}
+          <motion.div 
+            animate={{ opacity: [1, 0.1, 1] }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+            style={{ 
+              position: 'absolute', 
+              top: '50%', left: '50%', 
+              transform: 'translate(-50%, -50%)', 
+              width: '6px', height: '6px', 
+              backgroundColor: '#ff3232', 
+              borderRadius: '50%', 
+              boxShadow: '0 0 10px #ff3232' 
+            }}
+          />
+        </div>
+      </motion.div>
+
+    </section>
+  );
+}
+
+
+### File 4 of 6: /components/templates/video-photography-agency-landing-page/Services.tsx
+
+import React, { useState, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
+
+export default function AboutServices() {
+  const [isHovered, setIsHovered] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: false, amount: 0.4 });
+
+  // Shared animation variants for character reveal
+  const titleVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 1.2 } }
+  };
+  
+  const charVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" as const } }
+  };
+
+  return (
+    <section ref={sectionRef} style={{
+      position: 'relative',
+      width: '100%',
+      minHeight: '100vh',
+      backgroundColor: '#000001',
+      display: 'flex',
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      fontFamily: "'Parkinsans', sans-serif",
+      color: '#FFFEFF',
+      overflow: 'hidden'
+    }}>
+      
+      {/* Left Column: About the Photographer */}
+      <div style={{
+        flex: '1 1 50%',
+        minWidth: '320px',
+        position: 'relative',
+        minHeight: '800px', // Fallback min height
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: 'clamp(40px, 6vw, 80px)',
+        boxSizing: 'border-box',
+        overflow: 'hidden'
+      }}>
+        {/* Left Shutter (moves bottom to top) */}
+        <motion.div
+          initial={{ y: 0 }}
+          animate={isInView ? { y: "-100%" } : { y: 0 }}
+          transition={{ duration: 1.2, ease: [0.77, 0, 0.175, 1] }}
+          style={{
+            position: 'absolute', top: 0, left: 0, width: '100%', height: '100%',
+            backgroundColor: '#000', zIndex: 50, pointerEvents: 'none'
+          }}
+        />
+        {/* Background Image */}
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: 'url("https://cdn.jiro.build/Photographer%20Portfolio/Images/image%202.png")', // CDN Image
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundColor: '#653434', // Fallback color from design
+          zIndex: 1
+        }} />
+
+        {/* Text Content */}
+        <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: '24px', maxWidth: '616px' }}>
+          <motion.h2 
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.2 }}
+            variants={titleVariants}
+            style={{
+              fontWeight: 500,
+              fontSize: 'clamp(50px, 6vw, 70px)',
+              lineHeight: 1.14,
+              letterSpacing: '-3px',
+              margin: 0
+            }}
+          >
+            {"About the".split("").map((char, i) => (
+              <motion.span key={`a-${i}`} style={{ display: 'inline-block' }} variants={charVariants}>
+                {char === " " ? "\u00A0" : char}
+              </motion.span>
+            ))}
+            <br />
+            {"Photographer".split("").map((char, i) => (
+              <motion.span key={`p-${i}`} style={{ display: 'inline-block' }} variants={charVariants}>
+                {char === " " ? "\u00A0" : char}
+              </motion.span>
+            ))}
+          </motion.h2>
+          
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.8, delay: 1.8, ease: "easeOut" }}
+            style={{
+              fontWeight: 400,
+              fontSize: '18px',
+              lineHeight: '28px',
+              margin: 0,
+              color: '#FFFEFF'
+            }}
+          >
+            I’m a wedding photographer focused on honest emotions, beautiful light, and the little moments that make your story uniquely yours. From quiet glances to unforgettable celebrations, I turn real moments into timeless photographs.
+          </motion.p>
+        </div>
+
+        {/* Button */}
+        <motion.div 
+          initial={{ opacity: 0, scale: 0.9 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: false, amount: 0.2 }}
+          transition={{ duration: 0.5, delay: 2.0, ease: "easeOut" }}
+          style={{ position: 'relative', zIndex: 10, alignSelf: 'flex-end', marginTop: 'auto' }}
+        >
+          <button style={{
+            position: 'relative',
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '9px 20px',
+            background: isHovered ? '#FE3332' : '#FFFEFF',
+            borderRadius: '10px',
+            border: 'none',
+            cursor: 'pointer',
+            fontWeight: 400,
+            fontSize: '18px',
+            lineHeight: '28px',
+            fontFamily: "'Parkinsans', sans-serif",
+            transition: 'background-color 0.3s ease',
+            overflow: 'hidden',
+            minWidth: '130px',
+            height: '46px'
+          }}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          >
+            {/* Sliding Text Container */}
+            <div style={{
+              display: 'flex',
+              flexDirection: 'column',
+              transition: 'transform 0.3s cubic-bezier(0.76, 0, 0.24, 1)',
+              transform: isHovered ? 'translateY(-100%)' : 'translateY(0)',
+              position: 'relative',
+              width: '100%',
+              textAlign: 'center'
+            }}>
+              {/* Default State Text */}
+              <span style={{ color: '#1C1819', transition: 'opacity 0.3s' }}>
+                More About
+              </span>
+              {/* Hover State Text (slides up from below) */}
+              <span style={{ position: 'absolute', top: '100%', left: 0, right: 0, color: '#FFFEFF' }}>
+                More About
+              </span>
+            </div>
+          </button>
+        </motion.div>
+      </div>
+
+
+      {/* Right Column: Services */}
+      <div style={{
+        flex: '1 1 50%',
+        minWidth: '320px',
+        position: 'relative',
+        minHeight: '800px',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: 'clamp(40px, 6vw, 80px)',
+        boxSizing: 'border-box',
+        overflow: 'hidden'
+      }}>
+        {/* Right Shutter (moves top to bottom) */}
+        <motion.div
+          initial={{ y: 0 }}
+          animate={isInView ? { y: "100%" } : { y: 0 }}
+          transition={{ duration: 1.2, ease: [0.77, 0, 0.175, 1] }}
+          style={{
+            position: 'absolute', top: 0, right: 0, width: '100%', height: '100%',
+            backgroundColor: '#000', zIndex: 50, pointerEvents: 'none'
+          }}
+        />
+        {/* Background Video/Image */}
+        <div style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundImage: 'url("https://cdn.jiro.build/Photographer%20Portfolio/videos/Video%201.avif")', // CDN Video/Image
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          zIndex: 1
+        }} />
+
+        {/* Services List */}
+        <motion.div 
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: false, amount: 0.2 }}
+          variants={{
+            hidden: { opacity: 0 },
+            visible: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 1.8 } }
+          }}
+          style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: '16px' }}
+        >
+          {[
+            'Sports Photographer',
+            'Sports Videographer',
+            'Video Editing',
+            'Cinematic Video',
+            'Drone Shoot'
+          ].map((service, index) => (
+            <motion.div 
+              key={index} 
+              variants={{
+                hidden: { opacity: 0, x: -20 },
+                visible: { opacity: 1, x: 0, transition: { duration: 0.5, ease: "easeOut" as const } }
+              }}
+              style={{ display: 'flex', alignItems: 'center', gap: '16px', height: '46px' }}
+            >
+              <div style={{ width: '13px', height: '13px', backgroundColor: '#FFFEFF', borderRadius: '50%', flexShrink: 0 }} />
+              <span style={{ fontWeight: 500, fontSize: 'clamp(24px, 3vw, 30px)', lineHeight: '46px' }}>
+                {service}
+              </span>
+            </motion.div>
+          ))}
+        </motion.div>
+
+        {/* Services Title */}
+        <div style={{ position: 'relative', zIndex: 10, alignSelf: 'flex-end', marginTop: 'auto' }}>
+          <motion.h2 
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.2 }}
+            variants={titleVariants}
+            style={{
+              fontWeight: 500,
+              fontSize: 'clamp(50px, 6vw, 70px)',
+              lineHeight: 1.14,
+              letterSpacing: '-3px',
+              margin: 0
+            }}
+          >
+            {"Services".split("").map((char, i) => (
+              <motion.span key={`s-${i}`} style={{ display: 'inline-block' }} variants={charVariants}>
+                {char === " " ? "\u00A0" : char}
+              </motion.span>
+            ))}
+          </motion.h2>
+        </div>
+      </div>
+
+    </section>
+  );
+}
+
+### File 5 of 6: /components/templates/video-photography-agency-landing-page/Our Gellery.tsx
+
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import Footer from './Footer';
+
+const baseImages = [
+  "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%201.png",
+  "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%202.png",
+  "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%203.png",
+  "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%204.png",
+  "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%205.png",
+  "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%206.png",
+  "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%207.png",
+  "https://cdn.jiro.build/Photographer%20Portfolio/Images/image%208.png",
+];
+
+// Quadruple the array to have plenty of images flowing across the screen (32 total)
+const images = [...baseImages, ...baseImages, ...baseImages, ...baseImages];
+
+export default function Gellery() {
+  const containerRef = useRef<HTMLElement>(null);
+  
+  // Track scroll progress over a 500vh section to include the footer animation
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"]
+  });
+
+  // 0.0 -> 0.6: Translate the container horizontally. 
+  // We stop at -750vw. The last image is at 825vw, so it will be at 75vw on the screen (top right).
+  const x = useTransform(scrollYProgress, [0, 0.6, 1], ["0vw", "-750vw", "-750vw"]);
+
+  const lastIndex = images.length - 1;
+  const lastBaseWidth = 15; // 15vw (approx 300px on desktop)
+  const lastBaseHeight = 25; // 25vh (approx 210px)
+  const lastBaseTop = 5 + ((lastIndex * 17) % 75);
+  const lastBaseLeft = 50 + (lastIndex * 25); // 825vw
+  
+  // 0.7 -> 0.85: Transform the last image to full screen 
+  // It pauses from 0.6 to 0.7 so it feels "pinned" before growing.
+  const lastWidth = useTransform(scrollYProgress, [0.7, 0.85], [`${lastBaseWidth}vw`, "100vw"]);
+  const lastHeight = useTransform(scrollYProgress, [0.7, 0.85], [`${lastBaseHeight}vh`, "100vh"]);
+  const lastTop = useTransform(scrollYProgress, [0.7, 0.85], [`${lastBaseTop}%`, "0%"]);
+  // At scroll > 0.6, container is locked at -750vw.
+  // To reach 0vw on screen, the left position inside the container must be 750vw.
+  const lastLeft = useTransform(scrollYProgress, [0.7, 0.85], [`${lastBaseLeft}vw`, "750vw"]);
+  const lastZIndex = useTransform(scrollYProgress, [0.7, 0.71], [1, 50]); // Bring to front
+  const lastBorderRadius = useTransform(scrollYProgress, [0.7, 0.85], ["10px", "0px"]);
+
+  // 0.85 -> 1.0: Slide the Footer UP from the bottom over the fixed last image
+  const footerY = useTransform(scrollYProgress, [0.85, 1], ["100vh", "0vh"]);
+
+  return (
+    <section 
+      ref={containerRef}
+      style={{ 
+        position: 'relative',
+        width: '100%',
+        height: '600vh', // Extended to 600vh for a relaxed, distinct 3-part sequence
+        backgroundColor: '#000001',
+      }}
+    >
+      {/* Sticky container stays on screen while we scroll down */}
+      <div style={{ 
+        position: 'sticky', 
+        top: 0, 
+        width: '100%', 
+        height: '100vh', 
+        overflow: 'hidden' 
+      }}>
+        
+        {/* The moving track that holds all the scattered images */}
+        <motion.div 
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            x // Linked to scroll progress
+          }}
+        >
+          {images.map((src, i) => {
+            const isLast = i === lastIndex;
+            
+            // Determine size
+            const sizeType = i % 3 === 0 ? 'large' : i % 3 === 1 ? 'medium' : 'small';
+            const width = sizeType === 'large' ? 450 : sizeType === 'medium' ? 300 : 180;
+            
+            // Scatter them vertically
+            const topPercent = 5 + ((i * 17) % 75);
+            
+            // Spread them horizontally!
+            const leftVw = 50 + (i * 25); 
+            
+            return (
+              <motion.div
+                key={i}
+                style={{
+                  position: 'absolute',
+                  top: isLast ? lastTop : `${topPercent}%`,
+                  left: isLast ? lastLeft : `${leftVw}vw`,
+                  width: isLast ? lastWidth : `${width}px`,
+                  height: isLast ? lastHeight : `${width * 0.7}px`,
+                  zIndex: isLast ? lastZIndex : 1,
+                  borderRadius: isLast ? lastBorderRadius : '10px',
+                  backgroundImage: `url("${src}")`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
+                  boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
+                  willChange: 'transform, width, height, top, left, border-radius'
+                }}
+              />
+            );
+          })}
+        </motion.div>
+
+        {/* The Footer perfectly overlays the final image */}
+        <motion.div
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100vw',
+            height: '100vh',
+            y: footerY, // Slides up from the bottom!
+            zIndex: 100 // Ensures footer is on top of everything
+          }}
+        >
+          <div style={{ width: '100%', height: '100%' }}>
+            <Footer style={{ minHeight: '100vh' }} />
+          </div>
+        </motion.div>
+
+      </div>
+    </section>
+  );
+}
+
+
+### File 6 of 6: /components/templates/video-photography-agency-landing-page/Footer.tsx
+
+import React from 'react';
+
+export default function Footer({ style }: { style?: React.CSSProperties | any }) {
+  return (
+    <footer style={{
+      ...style,
+      backgroundColor: 'rgba(0,0,0,0.5)', // Semi-transparent so the background image shows through
+      backdropFilter: 'blur(5px)', // Slight blur to ensure text legibility over any image
+      color: '#FEFEFF',
+      padding: '80px 40px 40px 40px',
+      fontFamily: 'Parkinsans, sans-serif',
+      position: 'relative',
+      zIndex: 10,
+    }}>
+      {/* Huge Heading */}
+      <h1 style={{
+        fontSize: '11vw', // Adjusted to span exactly the section width
+        fontWeight: 500,
+        lineHeight: 1,
+        letterSpacing: '-0.04em', // Tighter letter spacing to help it fit
+        margin: '0 0 100px 0',
+        whiteSpace: 'nowrap', // Enforce a single line
+        textAlign: 'center' // Middle align the text
+      }}>
+        Captured Forever.
+      </h1>
+
+      {/* 4-Column Grid for Links */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(4, 1fr)',
+        gap: '40px',
+        marginBottom: '150px',
+        fontSize: '14px',
+        lineHeight: '1.6',
+        color: '#CDCCCD'
+      }}>
+        {/* Column 1 */}
+        <div>
+          <div style={{ marginBottom: '30px' }}>
+            <div>Slow Moments</div>
+            <div>Unspoken Feelings</div>
+            <div>Shared Silence</div>
+            <div>Calm Movement</div>
+          </div>
+          <div style={{ marginBottom: '30px' }}>
+            <div style={{ color: '#FEFEFF' }}>General inquiries:</div>
+            <div>hello@renemi.com</div>
+          </div>
+          <div>
+            <div style={{ color: '#FEFEFF' }}>Partnerships:</div>
+            <div>partners@renemi.com</div>
+          </div>
+        </div>
+
+        {/* Column 2 */}
+        <div style={{ textAlign: 'right' }}>
+          <div>How It Felt</div>
+          <div>Just For A Moment</div>
+          <div>Feeling Stayed</div>
+        </div>
+
+        {/* Column 3 */}
+        <div>
+          <div>Before It Faded</div>
+          <div>Exactly Like That</div>
+          <div>Still Here</div>
+          <div>Not Lost</div>
+          <div>Remembered</div>
+        </div>
+
+        {/* Column 4 */}
+        <div style={{ textAlign: 'right' }}>
+          <div style={{ marginBottom: '40px' }}>
+            <div>Fleeting Seconds</div>
+            <div>Warm Evenings</div>
+            <div>Almost Forgotten</div>
+          </div>
+          <div style={{ marginBottom: '20px' }}>
+            <div style={{ color: '#FEFEFF' }}>Press:</div>
+            <div>press@renemi.com</div>
+          </div>
+          <div style={{ marginBottom: '20px' }}>
+            <div style={{ color: '#FEFEFF' }}>Careers:</div>
+            <div>hr@renemi.com</div>
+          </div>
+          {/* Social Icons Placeholder */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '15px', color: '#FEFEFF', fontSize: '18px' }}>
+            <span style={{ cursor: 'pointer' }}>IG</span>
+            <span style={{ cursor: 'pointer' }}>TK</span>
+            <span style={{ cursor: 'pointer' }}>FB</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Decorative Ruler Pattern at Bottom */}
+      <div style={{ 
+        position: 'absolute', 
+        bottom: 40, // Lifted up slightly since it's bigger
+        left: '50%', 
+        transform: 'translateX(-50%)', 
+        width: '90%', // Wider
+        maxWidth: '1200px', // Wider
+        height: 40, // Much taller
+        overflow: 'hidden', 
+        opacity: 0.6, // Slightly more visible
+        maskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)', 
+        WebkitMaskImage: 'linear-gradient(to right, transparent, black 10%, black 90%, transparent)' 
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', width: '100%', height: '100%' }}>
+          {Array.from({ length: 121 }).map((_, i) => (
+            <div key={i} style={{ 
+              width: 2, // Thicker lines
+              height: i % 10 === 0 ? 36 : i % 5 === 0 ? 24 : 12, // Taller lines
+              background: i === 60 ? '#ff3232' : '#fff' 
+            }} />
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+
+### Install Dependencies:
+npm install framer-motion matter-js
+
+### Update /app/page.tsx:
+
+Replace the contents of /app/page.tsx with:
+
+"use client";
+
+import PhotographerStudioHeader from "@/components/templates/video-photography-agency-landing-page/Photographer Studio Header";
+import AboutUs from "@/components/templates/video-photography-agency-landing-page/About Us";
+import OurStories from "@/components/templates/video-photography-agency-landing-page/Our Stories";
+import Services from "@/components/templates/video-photography-agency-landing-page/Services";
+import OurGellery from "@/components/templates/video-photography-agency-landing-page/Our Gellery";
+import Footer from "@/components/templates/video-photography-agency-landing-page/Footer";
+
+export default function Home() {
+  return (
+    <main className="min-h-screen">
+      <PhotographerStudioHeader />
+      <AboutUs />
+      <OurStories />
+      <Services />
+      <OurGellery />
+      <Footer />
+    </main>
+  );
+}
+
+### Rules:
+- Copy each file EXACTLY as provided
+- Do NOT modify, refactor, or rename anything
+- Do NOT change any Tailwind classes
+- Do NOT add features or "improvements"
+- Just create the 6 files and update page.tsx

@@ -1,0 +1,6 @@
+{
+  "name": "DIM Studio — Wedding Photography & Videography",
+  "description": "Georgian wedding photography and cinematic 4K videography studio. Drone shoots, video crane, color-graded wedding films, and timeless love stories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
