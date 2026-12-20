@@ -154,8 +154,8 @@ export const GALLERY_VIDEOS: MediaAsset[] = [
     height: 720,
     objectPosition: '50% 50%',
     category: 'cinema',
-    title: { en: 'Drone & Crane Sequence', ka: 'დრონი და კრანის კადრები' },
-    caption: { en: 'Sweeping aerial and crane movements over the venue.', ka: 'საჰაერო დრონისა და ვიდეო კრანის დინამიკური კადრები.' },
+    title: { en: 'Drone & Cinematic Motion System', ka: 'დრონი და კინემატოგრაფიული მოძრაობის სისტემა' },
+    caption: { en: 'Sweeping aerial and cinematic motion shots over the venue.', ka: 'დრონი და კინემატოგრაფიული მოძრაობის სისტემა საქორწილო ლოკაციის თავზე.' },
   },
   {
     id: 'VIDEO4',
@@ -240,5 +240,6 @@ export const STORY_BUBBLES: { id: string; src: string; alt: string; objectPositi
 ];
 
 export const HERO_SPOTLIGHT_IMAGE = GALLERY_PHOTOS[5]; // D6.webp — iconic Georgian palace & church
+export const HERO_SPOTLIGHT_VIDEO = GALLERY_VIDEOS[3]; // VIDEO5.mp4 — looping muted spotlight video
 export const ABOUT_COLUMN_IMAGE = GALLERY_PHOTOS[8]; // D9.webp — intimate forehead kiss portrait
 export const SERVICES_VIDEO = GALLERY_VIDEOS[0]; // VIDEO1.mp4 with paired poster

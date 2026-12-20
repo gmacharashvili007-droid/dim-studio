@@ -4,9 +4,11 @@ import { useLanguage } from '../../../i18n/LanguageContext';
 import { STUDIO_CONTACT } from '../../../i18n/translations';
 
 export default function Footer({
+  id,
   style,
   onOpenBooking,
 }: {
+  id?: string;
   style?: React.CSSProperties;
   onOpenBooking?: () => void;
 }) {
@@ -26,6 +28,7 @@ export default function Footer({
 
   return (
     <footer
+      id={id}
       className="font-studio"
       style={{
         ...style,
@@ -56,11 +59,11 @@ export default function Footer({
         {t.footer.heading}
       </h2>
 
-      {/* Responsive 4-Column Editorial Grid */}
+      {/* Responsive 2-Column Editorial Grid */}
       <div
-        className="grid grid-cols-1 gap-8 text-sm sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-1 gap-8 text-sm sm:grid-cols-2"
         style={{
-          marginBottom: '48px',
+          marginBottom: '128px',
           lineHeight: isKa ? 1.65 : 1.6,
           color: '#CDCCCD',
         }}
@@ -85,36 +88,6 @@ export default function Footer({
         </div>
 
         {/* Column 2 */}
-        <div className="space-y-5 sm:text-right lg:text-right">
-          <div>
-            {t.footer.col2Poetic.map((line) => (
-              <div key={line}>{line}</div>
-            ))}
-          </div>
-          <div>
-            <div style={{ color: '#FEFEFF', fontWeight: 500 }}>{t.footer.bookingLabel}</div>
-            <div>{t.footer.bookingValue}</div>
-          </div>
-          <div>
-            <div style={{ color: '#FEFEFF', fontWeight: 500 }}>{t.footer.deliveryLabel}</div>
-            <div>{t.footer.deliveryValue}</div>
-          </div>
-        </div>
-
-        {/* Column 3 */}
-        <div className="space-y-5">
-          <div>
-            {t.footer.col3Poetic.map((line) => (
-              <div key={line}>{line}</div>
-            ))}
-          </div>
-          <div>
-            <div style={{ color: '#FEFEFF', fontWeight: 500 }}>{t.footer.depositLabel}</div>
-            <div>{t.footer.depositValue}</div>
-          </div>
-        </div>
-
-        {/* Column 4 */}
         <div className="space-y-5 sm:text-right lg:text-right">
           <div>
             {t.footer.col4Poetic.map((line) => (

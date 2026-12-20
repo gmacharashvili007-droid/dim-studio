@@ -94,10 +94,15 @@ export function PortfolioLightbox({ items, activeIndex, onClose, onNavigate }: P
               {active.type === 'video' ? (
                 <video
                   src={active.src}
-                  poster={active.poster}
+                  poster={active.poster || '/gallery/D6.webp'}
                   controls
                   autoPlay
                   playsInline
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    const fallback = e.currentTarget.nextElementSibling as HTMLImageElement | null;
+                    if (fallback) fallback.style.display = 'block';
+                  }}
                   className="max-h-[72vh] w-full rounded-xl object-contain"
                 />
               ) : (
@@ -105,6 +110,22 @@ export function PortfolioLightbox({ items, activeIndex, onClose, onNavigate }: P
                   src={active.src}
                   alt={active.title[lang]}
                   decoding="async"
+                  onError={(e) => {
+                    if (e.currentTarget.src.endsWith('/gallery/D6.webp')) return;
+                    e.currentTarget.src = '/gallery/D6.webp';
+                  }}
+                  className="max-h-[72vh] w-auto rounded-xl object-contain"
+                />
+              )}
+              {active.type === 'video' && (
+                <img
+                  src={active.poster || '/gallery/D6.webp'}
+                  alt={active.title[lang]}
+                  onError={(e) => {
+                    if (e.currentTarget.src.endsWith('/gallery/D6.webp')) return;
+                    e.currentTarget.src = '/gallery/D6.webp';
+                  }}
+                  style={{ display: 'none' }}
                   className="max-h-[72vh] w-auto rounded-xl object-contain"
                 />
               )}

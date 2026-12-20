@@ -121,6 +121,10 @@ export function PortfolioShowcase({ onSelectMedia, onOpenBooking }: PortfolioSho
                     alt={item.title[lang]}
                     loading="lazy"
                     decoding="async"
+                    onError={(e) => {
+                      if (e.currentTarget.src.endsWith('/gallery/D6.webp')) return;
+                      e.currentTarget.src = '/gallery/D6.webp';
+                    }}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     style={{ objectPosition: item.objectPosition }}
                   />

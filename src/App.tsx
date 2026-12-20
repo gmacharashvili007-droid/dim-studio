@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import PhotographerStudioHeader from './components/templates/video-photography-agency-landing-page/Photographer Studio Header';
 import AboutUs from './components/templates/video-photography-agency-landing-page/About Us';
-import OurStories from './components/templates/video-photography-agency-landing-page/Our Stories';
+import MarkusWeddingAisleBg from './components/ui/markus-wedding-aisle-bg';
 import Services from './components/templates/video-photography-agency-landing-page/Services';
+import TestimonialsImgenai from './components/TestimonialsImgenai';
 import OurGellery from './components/templates/video-photography-agency-landing-page/Our Gellery';
-import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { BookingModal } from './components/BookingModal';
 import { PortfolioLightbox } from './components/PortfolioLightbox';
+import { JotformAgentEmbed } from './components/JotformAgentEmbed';
 import { ALL_MEDIA, type MediaAsset } from './data/media';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { wrapIndex } from './utils/booking';
@@ -42,12 +43,16 @@ function StudioApp() {
         onSelectMedia={(asset) => openLightbox(asset, ALL_MEDIA)}
       />
       <AboutUs />
-      <OurStories />
+      <section
+        id="background-slot"
+        aria-label="Background section"
+        className="relative min-h-screen w-full overflow-hidden bg-[#010001]"
+      >
+        <MarkusWeddingAisleBg />
+        <div className="relative z-10 min-h-screen w-full" data-slot="[BACKGROUND_PROMPT_SLOT]" />
+      </section>
       <Services onOpenBooking={openBooking} />
-      <PortfolioShowcase
-        onSelectMedia={(asset, list) => openLightbox(asset, list)}
-        onOpenBooking={() => openBooking()}
-      />
+      <TestimonialsImgenai className="scroll-mt-24" />
       <OurGellery onOpenBooking={() => openBooking()} />
 
       <BookingModal
@@ -61,6 +66,7 @@ function StudioApp() {
         onClose={() => setLightboxIndex(null)}
         onNavigate={navigateLightbox}
       />
+      <JotformAgentEmbed />
     </main>
   );
 }

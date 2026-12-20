@@ -77,3 +77,21 @@ html[lang="ka"] .dim-heading-ka-safe {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 50, 50, 0.6);
 }
+
+/* Position Jotform AI Agent widget clear of hero prompts, footer bar, and below fixed header/modals */
+.embedded-agent-container,
+.embedded-agent-container.align-right {
+  bottom: 112px !important;
+  right: 20px !important;
+  margin: 0 !important;
+  z-index: 130 !important;
+}
+
+@media (max-width: 639px) {
+  .embedded-agent-container,
+  .embedded-agent-container.align-right {
+    bottom: 112px !important;
+    right: 0px !important;
+  }
+}
+

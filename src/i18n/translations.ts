@@ -138,7 +138,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     langToggleLabel: 'Switch language',
     nav: {
       home: 'Home',
-      portfolio: 'Portfolio',
+      portfolio: 'Testimonials',
       about: 'About',
       services: 'Services',
       contact: 'Contact',
@@ -159,7 +159,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       paragraph1:
         'Photography and videography are more than just capturing moments — they are about freezing honest emotion and storytelling in its purest form, anticipating every glance before it happens.',
       paragraph2:
-        'One vision across Sony 4K cinema, aerial drone perspectives, crane motion, and timeless editorial portraits crafted in Georgia.',
+        'One vision across Sony 4K cinema, Drone & Cinematic Motion System, and timeless editorial portraits crafted in Georgia.',
       bottomLine1: 'Become',
       bottomLine2: 'Memories.',
     },
@@ -167,7 +167,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       aboutTitleLine1: 'About',
       aboutTitleLine2: 'DIM Studio',
       aboutBody:
-        'We are a Georgian wedding photography and videography studio devoted to honest emotions, natural light, and the quiet details that make your celebration unmistakably yours. From palace courtyards to late-night dances, we turn real moments into timeless art.',
+        'Professional wedding photography and videography in Georgia — we craft stories where honest emotions and unique details turn every frame of your wedding into a timeless memory.',
       aboutCta: 'Book Session',
       servicesTitle: 'Services',
       servicesLead: 'Full-production wedding cinema & photography gear',
@@ -175,7 +175,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         { id: 'sony-4k', label: 'Sony 4K Camera', detail: 'Razor-sharp cinematic resolution & dynamic range' },
         { id: 'photo-camera', label: 'Photo Camera', detail: 'Full-frame editorial stillness & natural skin tones' },
         { id: 'video-camera', label: 'Video Camera', detail: 'Multi-angle ceremony & celebration coverage' },
-        { id: 'video-crane', label: 'Video Crane', detail: 'Elevated sweeping motion for grand venues' },
+        { id: 'video-crane', label: 'Cinematic Effect', detail: 'Elevated sweeping motion for grand venues' },
         { id: 'drone-shoot', label: 'Drone Aerial Shoot', detail: 'Breathtaking sky views across Georgia' },
         { id: 'photo-session', label: 'Wedding Photo Session', detail: 'Guided couple portraits & candid storytelling' },
         { id: 'wedding-clip', label: 'Color-Graded Wedding Clip', detail: 'Signature cinematic film grade & sound design' },
@@ -270,7 +270,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     langToggleLabel: 'ენის შეცვლა',
     nav: {
       home: 'მთავარი',
-      portfolio: 'პორტფოლიო',
+      portfolio: 'შეფასებები',
       about: 'ჩვენ შესახებ',
       services: 'სერვისები',
       contact: 'კონტაქტი',
@@ -283,7 +283,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     },
     viewfinder: {
       eyebrow: 'DIM Studio · საქორწილო ფოტო და ვიდეო სტუდია',
-      headline: 'სადაც სიყვარული ხელოვნებად იქცევა.',
+      headline: 'სადაც სიყვარული მარადიულ კადრებად იქცევა',
       hint: 'ამოძრავეთ კურსორი ფოკუსისთვის · ჩამოყევით ქვემოთ',
     },
     stories: {
@@ -291,7 +291,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       paragraph1:
         'ფოტოგრაფია და ვიდეოგრაფია მხოლოდ კადრის დაჭერა არ არის — ეს არის გულწრფელი ემოციისა და ისტორიის შენახვა მის ყველაზე წმინდა ფორმაში, სანამ ის წამი გაქრება.',
       paragraph2:
-        'ერთი ხედვა: Sony 4K კინოხარისხი, დრონის საჰაერო კადრები, ვიდეო კრანის დინამიკა და მარადიული საქორწილო პორტრეტები საქართველოში.',
+        'ერთი ხედვა: Sony 4K კინოხარისხი, დრონი და კინემატოგრაფიული მოძრაობის სისტემა და მარადიული საქორწილო პორტრეტები საქართველოში.',
       bottomLine1: 'მოგონებებად',
       bottomLine2: 'იქცევა.',
     },
@@ -299,7 +299,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       aboutTitleLine1: 'DIM Studio-ს',
       aboutTitleLine2: 'შესახებ',
       aboutBody:
-        'ჩვენ ვართ ქართული საქორწილო ფოტო და ვიდეო სტუდია, რომელიც ფოკუსირებულია გულწრფელ ემოციებზე, ბუნებრივ განათებასა და იმ დეტალებზე, რაც თქვენს დღეს უნიკალურს ხდის. თითოეული კადრი იქცევა მარადიულ მოგონებად.',
+        'პროფესიონალური საქორწილო ფოტო და ვიდეო გადაღება საქართველოში — ჩვენ ვქმნით ისტორიებს, სადაც გულწრფელი ემოციები და უნიკალური დეტალები თქვენი ქორწილის თითოეულ კადრს მარადიულ მოგონებად აქცევს.',
       aboutCta: 'დაჯავშნა',
       servicesTitle: 'სერვისები',
       servicesLead: 'სრული საქორწილო ფოტო და ვიდეო აღჭურვილობა',
@@ -307,7 +307,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
         { id: 'sony-4k', label: 'Sony 4K კამერა', detail: 'კინემატოგრაფიული გარჩევადობა და მკაფიო დეტალები' },
         { id: 'photo-camera', label: 'ფოტო კამერა', detail: 'ბუნებრივი ფერები და მაღალი ხარისხის პორტრეტები' },
         { id: 'video-camera', label: 'ვიდეო კამერა', detail: 'ცერემონიისა და დღესასწაულის მრავალრაკურსიანი გადაღება' },
-        { id: 'video-crane', label: 'ვიდეო კრანი', detail: 'ფართო და დინამიკური კადრები სივრცული ეფექტით' },
+        { id: 'video-crane', label: 'კინოს ეფექტი', detail: 'ფართო და დინამიკური კადრები სივრცული ეფექტით' },
         { id: 'drone-shoot', label: 'დრონით საჰაერო გადაღება', detail: 'შთამბეჭდავი საჰაერო ხედები საქართველოს ნებისმიერ ლოკაციაზე' },
         { id: 'photo-session', label: 'საქორწილო ფოტოსესია', detail: 'წყვილის პორტრეტები და ბუნებრივი რეპორტაჟი' },
         { id: 'wedding-clip', label: 'ფერდამუშავებული საქორწილო კლიპი', detail: 'საფირმო კინემატოგრაფიული ფერკორექცია და მონტაჟი' },
@@ -381,7 +381,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     },
     footer: {
       heading: 'სამუდამოდ აღბეჭდილი.',
-      col1Poetic: ['მშვიდი წამები', 'უთქმელი გრძნობები', 'საერთო სიჩუმე', 'ნაზი მოძრაობა'],
+      col1Poetic: ['გადაიტანე საუკეთესო წუთები მარადიულ კადრებში'],
       col2Poetic: ['როგორ იგრძნობოდა', 'მხოლოდ ერთი წამით', 'გრძნობა დარჩა'],
       col3Poetic: ['სანამ გაქრებოდა', 'ზუსტად ისე', 'ჯერ კიდევ აქ', 'დაუკარგავი', 'დამახსოვრებული'],
       col4Poetic: ['გაქცეული წამები', 'თბილი საღამოები', 'მარადიული კადრი'],

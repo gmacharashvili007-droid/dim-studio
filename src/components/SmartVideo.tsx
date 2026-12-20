@@ -1,4 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
+const FALLBACK_IMAGE = '/gallery/D6.webp';
 
 interface SmartVideoProps {
   src: string;
@@ -12,7 +14,7 @@ interface SmartVideoProps {
 }
 
 /**
- * Performance-safe looping video player.
+ * Performance-safe looping video player with automatic image fallback.
  * Uses IntersectionObserver to play only while visible in the viewport and pause offscreen,
  * keeping GPU/memory smooth alongside framer-motion and matter-js.
  */
@@ -27,8 +29,14 @@ export function SmartVideo({
   priority = false,
 }: SmartVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  useEffect(() => {
+    if (failed) return;
     const video = videoRef.current;
     if (!video || controls) return;
 
@@ -56,7 +64,7 @@ export function SmartVideo({
           }
         }
       },
-      { rootMargin: '120px 0px', threshold: 0.05 },
+      { rootMargin: '40px 0px', threshold: 0.05 },
     );
 
     observer.observe(video);
@@ -64,13 +72,35 @@ export function SmartVideo({
       observer.disconnect();
       video.pause();
     };
-  }, [src, controls]);
+  }, [src, controls, failed]);
+
+  if (failed) {
+    return (
+      <img
+        src={poster || FALLBACK_IMAGE}
+        alt={ariaLabel || 'DIM Studio wedding film'}
+        className={className}
+        onError={(e) => {
+          if (e.currentTarget.src.endsWith(FALLBACK_IMAGE)) return;
+          e.currentTarget.src = FALLBACK_IMAGE;
+        }}
+        style={{
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+          objectPosition,
+          display: 'block',
+          ...style,
+        }}
+      />
+    );
+  }
 
   return (
     <video
       ref={videoRef}
       src={src}
-      poster={poster}
+      poster={poster || FALLBACK_IMAGE}
       autoPlay={!controls}
       loop
       muted={!controls}
@@ -78,6 +108,7 @@ export function SmartVideo({
       controls={controls}
       preload={priority ? 'auto' : 'metadata'}
       aria-label={ariaLabel}
+      onError={() => setFailed(true)}
       className={className}
       style={{
         width: '100%',
@@ -85,6 +116,8 @@ export function SmartVideo({
         objectFit: 'cover',
         objectPosition,
         display: 'block',
+        transform: 'translateZ(0)',
+        backfaceVisibility: 'hidden',
         ...style,
       }}
     />

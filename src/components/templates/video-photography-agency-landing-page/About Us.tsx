@@ -1,75 +1,168 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import { HERO_SPOTLIGHT_IMAGE } from '../../../data/media';
+import { HERO_SPOTLIGHT_VIDEO } from '../../../data/media';
 import { useLanguage } from '../../../i18n/LanguageContext';
 
 export default function Header() {
   const { t, lang } = useLanguage();
-  const [dimensions, setDimensions] = useState({
-    width: typeof window !== 'undefined' ? window.innerWidth : 1600,
+  const containerRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const bgVideoRef = useRef<HTMLVideoElement>(null);
+  const fgVideoRef = useRef<HTMLVideoElement>(null);
+  const hasPointerMovedRef = useRef(false);
+
+  const [stageSize, setStageSize] = useState({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1440,
     height: typeof window !== 'undefined' ? window.innerHeight : 900,
   });
 
-  useEffect(() => {
-    const handleResize = () =>
-      setDimensions({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  const cursorX = useMotionValue(stageSize.width / 2);
+  const cursorY = useMotionValue(stageSize.height / 2);
 
-  const cursorX = useMotionValue(typeof window !== 'undefined' ? window.innerWidth / 2 : 800);
-  const cursorY = useMotionValue(typeof window !== 'undefined' ? window.innerHeight / 2 : 500);
-
-  const springConfig = { damping: 25, stiffness: 120 };
+  const springConfig = { damping: 28, stiffness: 180, mass: 0.4 };
   const cursorXSpring = useSpring(cursorX, springConfig);
   const cursorYSpring = useSpring(cursorY, springConfig);
 
-  const containerRef = useRef<HTMLDivElement>(null);
+  // Measure actual sticky stage box and keep initial square frame strictly centered across all viewports
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const updateCenter = () => {
+      const rect = stage.getBoundingClientRect();
+      const w = Math.max(rect.width, 1);
+      const h = Math.max(rect.height, 1);
+      setStageSize({ width: w, height: h });
+      if (!hasPointerMovedRef.current) {
+        cursorX.jump(w / 2);
+        cursorY.jump(h / 2);
+        cursorXSpring.jump(w / 2);
+        cursorYSpring.jump(h / 2);
+      }
+    };
+
+    updateCenter();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(updateCenter);
+      ro.observe(stage);
+      window.addEventListener('resize', updateCenter);
+      return () => {
+        ro.disconnect();
+        window.removeEventListener('resize', updateCenter);
+      };
+    }
+
+    window.addEventListener('resize', updateCenter);
+    return () => window.removeEventListener('resize', updateCenter);
+  }, [cursorX, cursorY, cursorXSpring, cursorYSpring]);
+
+  // Pause both VIDEO5 decoders when offscreen and keep them tightly in sync
+  useEffect(() => {
+    const container = containerRef.current;
+    const bgVideo = bgVideoRef.current;
+    const fgVideo = fgVideoRef.current;
+    if (!container || !bgVideo || !fgVideo) return;
+
+    const tryPlayBoth = () => {
+      const p1 = bgVideo.play();
+      const p2 = fgVideo.play();
+      if (p1 && typeof p1.catch === 'function') p1.catch(() => {});
+      if (p2 && typeof p2.catch === 'function') p2.catch(() => {});
+    };
+
+    const syncTime = () => {
+      if (Math.abs(fgVideo.currentTime - bgVideo.currentTime) > 0.25) {
+        fgVideo.currentTime = bgVideo.currentTime;
+      }
+    };
+
+    bgVideo.addEventListener('timeupdate', syncTime);
+
+    if (typeof IntersectionObserver === 'undefined') {
+      tryPlayBoth();
+      return () => {
+        bgVideo.removeEventListener('timeupdate', syncTime);
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            tryPlayBoth();
+          } else {
+            bgVideo.pause();
+            fgVideo.pause();
+          }
+        }
+      },
+      { rootMargin: '80px 0px', threshold: 0.01 },
+    );
+
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      bgVideo.removeEventListener('timeupdate', syncTime);
+      bgVideo.pause();
+      fgVideo.pause();
+    };
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
   });
 
-  const expand = useTransform(scrollYProgress, [0.15, 0.8], [0, 3000]);
-  const elementsOpacity = useTransform(scrollYProgress, [0.15, 0.42], [1, 0]);
-  const hudWidth = useTransform(scrollYProgress, [0.15, 0.8], [340, 6340]);
-  const hudHeight = useTransform(scrollYProgress, [0.15, 0.8], [260, 6260]);
+  // Symmetrical responsive initial square frame centered inside any viewport without clipping
+  const squareSize = Math.round(
+    Math.min(Math.max(Math.min(stageSize.width, stageSize.height) * 0.34, 196), 320),
+  );
+  const halfSquare = squareSize / 2;
 
-  const rulerX = useTransform(cursorXSpring, [0, Math.max(dimensions.width, 1)], [200, -200]);
-  const clipPath = useMotionTemplate`inset(calc(${cursorYSpring}px - 130px - ${expand}px) calc(100% - (${cursorXSpring}px + 170px + ${expand}px)) calc(100% - (${cursorYSpring}px + 130px + ${expand}px)) calc(${cursorXSpring}px - 170px - ${expand}px))`;
+  const expand = useTransform(scrollYProgress, [0.12, 0.82], [0, Math.max(stageSize.width, stageSize.height) * 1.4]);
+  const elementsOpacity = useTransform(scrollYProgress, [0.15, 0.42], [1, 0]);
+  const hudWidth = useTransform(scrollYProgress, [0.12, 0.82], [squareSize, squareSize + Math.max(stageSize.width, stageSize.height) * 2.8]);
+  const hudHeight = useTransform(scrollYProgress, [0.12, 0.82], [squareSize, squareSize + Math.max(stageSize.width, stageSize.height) * 2.8]);
+
+  const rulerX = useTransform(cursorXSpring, [0, Math.max(stageSize.width, 1)], [180, -180]);
+  const clipPath = useMotionTemplate`inset(calc(${cursorYSpring}px - ${halfSquare}px - ${expand}px) calc(100% - (${cursorXSpring}px + ${halfSquare}px + ${expand}px)) calc(100% - (${cursorYSpring}px + ${halfSquare}px + ${expand}px)) calc(${cursorXSpring}px - ${halfSquare}px - ${expand}px))`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    hasPointerMovedRef.current = true;
     const rect = e.currentTarget.getBoundingClientRect();
     cursorX.set(e.clientX - rect.left);
     cursorY.set(e.clientY - rect.top);
   };
 
   const handleMouseLeave = () => {
-    cursorX.set(dimensions.width / 2);
-    cursorY.set(dimensions.height / 2);
+    hasPointerMovedRef.current = false;
+    cursorX.set(stageSize.width / 2);
+    cursorY.set(stageSize.height / 2);
   };
 
   const isKa = lang === 'ka';
+  const hudPad = 'clamp(16px, 3vw, 40px)';
 
   const CameraHUD = () => (
     <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 15, color: '#fff' }}>
-      <div style={{ position: 'absolute', top: 40, left: 40, width: 24, height: 24, borderTop: '1px solid rgba(255,255,255,0.7)', borderLeft: '1px solid rgba(255,255,255,0.7)' }} />
-      <div style={{ position: 'absolute', top: 40, right: 40, width: 24, height: 24, borderTop: '1px solid rgba(255,255,255,0.7)', borderRight: '1px solid rgba(255,255,255,0.7)' }} />
-      <div style={{ position: 'absolute', bottom: 40, left: 40, width: 24, height: 24, borderBottom: '1px solid rgba(255,255,255,0.7)', borderLeft: '1px solid rgba(255,255,255,0.7)' }} />
-      <div style={{ position: 'absolute', bottom: 40, right: 40, width: 24, height: 24, borderBottom: '1px solid rgba(255,255,255,0.7)', borderRight: '1px solid rgba(255,255,255,0.7)' }} />
-      <div style={{ position: 'absolute', top: '50%', left: 40, transform: 'translateY(-50%)', fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9, fontFamily: "'Parkinsans', sans-serif" }}>
+      <div style={{ position: 'absolute', top: hudPad, left: hudPad, width: 24, height: 24, borderTop: '1px solid rgba(255,255,255,0.7)', borderLeft: '1px solid rgba(255,255,255,0.7)' }} />
+      <div style={{ position: 'absolute', top: hudPad, right: hudPad, width: 24, height: 24, borderTop: '1px solid rgba(255,255,255,0.7)', borderRight: '1px solid rgba(255,255,255,0.7)' }} />
+      <div style={{ position: 'absolute', bottom: hudPad, left: hudPad, width: 24, height: 24, borderBottom: '1px solid rgba(255,255,255,0.7)', borderLeft: '1px solid rgba(255,255,255,0.7)' }} />
+      <div style={{ position: 'absolute', bottom: hudPad, right: hudPad, width: 24, height: 24, borderBottom: '1px solid rgba(255,255,255,0.7)', borderRight: '1px solid rgba(255,255,255,0.7)' }} />
+      <div className="hidden sm:block" style={{ position: 'absolute', top: '50%', left: hudPad, transform: 'translateY(-50%)', fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9, fontFamily: "'Parkinsans', sans-serif" }}>
         ISO 100
       </div>
-      <div style={{ position: 'absolute', top: '50%', right: 40, transform: 'translateY(-50%)', fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9, fontFamily: "'Parkinsans', sans-serif" }}>
+      <div className="hidden sm:block" style={{ position: 'absolute', top: '50%', right: hudPad, transform: 'translateY(-50%)', fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9, fontFamily: "'Parkinsans', sans-serif" }}>
         4K •
       </div>
-      <div style={{ position: 'absolute', bottom: 120, left: 40, fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9, fontFamily: "'Parkinsans', sans-serif" }}>
+      <div className="hidden sm:block" style={{ position: 'absolute', bottom: 'clamp(156px, 20vh, 190px)', left: hudPad, fontSize: 13, fontWeight: 600, letterSpacing: 1.5, opacity: 0.9, fontFamily: "'Parkinsans', sans-serif" }}>
         1/250 <span style={{ marginLeft: 12 }}>F1.8</span>
       </div>
       <div
         style={{
           position: 'absolute',
-          bottom: 30,
+          bottom: 24,
           left: '50%',
           transform: 'translateX(-50%)',
           width: '80%',
@@ -108,8 +201,13 @@ export default function Header() {
   );
 
   return (
-    <section ref={containerRef} className="font-studio" style={{ width: '100%', height: '300vh', position: 'relative' }}>
+    <section
+      ref={containerRef}
+      className="font-studio"
+      style={{ width: '100%', height: '260vh', position: 'relative' }}
+    >
       <div
+        ref={stageRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{
@@ -122,37 +220,54 @@ export default function Header() {
         }}
       >
         <div style={{ position: 'absolute', inset: 0, zIndex: 20, pointerEvents: 'none' }}>
-          {/* Blurred background photo from gallery */}
-          <img
-            src={HERO_SPOTLIGHT_IMAGE.src}
-            alt=""
+          {/* Blurred background looping muted VIDEO5 symmetrically scaled from center */}
+          <video
+            ref={bgVideoRef}
+            src={HERO_SPOTLIGHT_VIDEO.src}
+            poster={HERO_SPOTLIGHT_VIDEO.poster}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
             aria-hidden="true"
-            decoding="async"
-            style={{
-              position: 'absolute',
-              inset: -40,
-              width: 'calc(100% + 80px)',
-              height: 'calc(100% + 80px)',
-              objectFit: 'cover',
-              objectPosition: HERO_SPOTLIGHT_IMAGE.objectPosition,
-              filter: 'blur(22px) brightness(0.75)',
-              zIndex: 1,
-            }}
-          />
-
-          {/* Sharp cursor-clipped spotlight layer */}
-          <motion.img
-            src={HERO_SPOTLIGHT_IMAGE.src}
-            alt={HERO_SPOTLIGHT_IMAGE.title[lang]}
-            decoding="async"
             style={{
               position: 'absolute',
               inset: 0,
               width: '100%',
               height: '100%',
               objectFit: 'cover',
-              objectPosition: HERO_SPOTLIGHT_IMAGE.objectPosition,
+              objectPosition: HERO_SPOTLIGHT_VIDEO.objectPosition,
+              transform: 'scale(1.12) translateZ(0)',
+              transformOrigin: 'center center',
+              filter: 'blur(22px) brightness(0.72)',
+              backfaceVisibility: 'hidden',
+              willChange: 'transform',
+              zIndex: 1,
+            }}
+          />
+
+          {/* Sharp cursor-clipped spotlight VIDEO5 layer */}
+          <motion.video
+            ref={fgVideoRef}
+            src={HERO_SPOTLIGHT_VIDEO.src}
+            poster={HERO_SPOTLIGHT_VIDEO.poster}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            aria-label={HERO_SPOTLIGHT_VIDEO.title[lang]}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              objectPosition: HERO_SPOTLIGHT_VIDEO.objectPosition,
               clipPath,
+              transform: 'translateZ(0)',
+              backfaceVisibility: 'hidden',
               zIndex: 2,
               willChange: 'clip-path',
             }}
@@ -164,7 +279,7 @@ export default function Header() {
               position: 'absolute',
               inset: 0,
               zIndex: 3,
-              background: 'linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.68) 100%)',
+              background: 'linear-gradient(180deg, rgba(0,0,0,0.24) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.72) 100%)',
             }}
           />
 
@@ -174,21 +289,21 @@ export default function Header() {
             <div
               style={{
                 position: 'absolute',
-                bottom: '92px',
+                bottom: 'clamp(56px, 8.5vh, 92px)',
                 left: 0,
                 right: 0,
-                padding: '0 24px',
+                padding: '0 clamp(24px, 6vw, 110px)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: isKa ? '14px' : '16px',
+                gap: isKa ? '12px' : '14px',
                 zIndex: 30,
                 textShadow: '0px 4px 24px rgba(0,0,0,0.65)',
               }}
             >
               <div
                 style={{
-                  fontSize: isKa ? '13px' : '15px',
+                  fontSize: isKa ? '13px' : '14px',
                   letterSpacing: isKa ? '0.06em' : '2px',
                   textTransform: isKa ? 'none' : 'uppercase',
                   fontWeight: 500,
@@ -203,7 +318,7 @@ export default function Header() {
                 className="dim-text-safe"
                 style={{
                   fontWeight: 500,
-                  fontSize: isKa ? 'clamp(25px, 3.6vw, 48px)' : 'clamp(36px, 5vw, 72px)',
+                  fontSize: isKa ? 'clamp(22px, 3.1vw, 44px)' : 'clamp(30px, 5vw, 72px)',
                   lineHeight: isKa ? 1.24 : 1.16,
                   margin: 0,
                   textAlign: 'center',
@@ -215,7 +330,7 @@ export default function Header() {
             </div>
           </motion.div>
 
-          {/* Moving Focus Frame */}
+          {/* Centered Symmetrical Moving Focus Frame */}
           <motion.div
             style={{
               position: 'absolute',

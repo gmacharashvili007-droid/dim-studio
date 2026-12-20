@@ -10,10 +10,11 @@ import {
   useTransform,
   useVelocity,
 } from 'framer-motion';
-import { Menu, Play, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { HELIX_CARDS, type MediaAsset } from '../../../data/media';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { BrandMark } from '../../BrandMark';
+import { SmartVideo } from '../../SmartVideo';
 
 const totalCards = HELIX_CARDS.length;
 
@@ -74,8 +75,7 @@ const HelixCard = ({
 
   const zIndex = useTransform(z, (zVal) => Math.round(zVal));
 
-  // Render crisp image / paired video poster inside 3D transformed cards for buttery 60fps with zero GPU decoder lag
-  const imgSrc = card.type === 'video' ? card.poster || '/gallery/D1.webp' : card.src;
+  const isVideo = card.type === 'video';
 
   return (
     <motion.button
@@ -106,28 +106,34 @@ const HelixCard = ({
         cursor: 'pointer',
       }}
     >
-      <img
-        src={imgSrc}
-        alt={card.title[lang]}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        style={{
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          objectPosition: card.objectPosition,
-          display: 'block',
-          pointerEvents: 'none',
-        }}
-      />
-      {card.type === 'video' && (
-        <span
-          aria-hidden="true"
-          className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-md bg-black/65 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-white backdrop-blur-sm border border-white/15"
-        >
-          <Play size={10} fill="currentColor" /> 4K
-        </span>
+      {isVideo ? (
+        <SmartVideo
+          src={card.src}
+          poster={card.poster}
+          objectPosition={card.objectPosition}
+          ariaLabel={card.title[lang]}
+          style={{ pointerEvents: 'none' }}
+        />
+      ) : (
+        <img
+          src={card.src}
+          alt={card.title[lang]}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onError={(e) => {
+            if (e.currentTarget.src.endsWith('/gallery/D6.webp')) return;
+            e.currentTarget.src = '/gallery/D6.webp';
+          }}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            objectPosition: card.objectPosition,
+            display: 'block',
+            pointerEvents: 'none',
+          }}
+        />
       )}
     </motion.button>
   );
@@ -174,6 +180,10 @@ export default function ThreeDScrollGallery({ onOpenBooking, onSelectMedia }: He
     const scrollDelta = currentScroll - lastScroll.current;
     lastScroll.current = currentScroll;
 
+    if (currentScroll >= 1 && !isDraggingRef.current && Math.abs(dragVelocityRef.current) <= 0.05) {
+      return;
+    }
+
     let step = isDraggingRef.current ? 0 : delta * 0.025;
     step += scrollDelta * 2000;
     if (!isDraggingRef.current && Math.abs(dragVelocityRef.current) > 0.05) {
@@ -212,7 +222,7 @@ export default function ThreeDScrollGallery({ onOpenBooking, onSelectMedia }: He
 
   useMotionValueEvent(scrollY, 'change', () => {
     if (mobileMenuOpen) return;
-    setNavHidden(true);
+    setNavHidden((prev) => (prev ? prev : true));
     if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
     scrollTimeout.current = setTimeout(() => {
       setNavHidden(false);
@@ -229,7 +239,7 @@ export default function ThreeDScrollGallery({ onOpenBooking, onSelectMedia }: He
 
   const navItems: { key: string; label: string; action: () => void; isContact?: boolean }[] = [
     { key: 'home', label: t.nav.home, action: () => scrollToSection('home') },
-    { key: 'portfolio', label: t.nav.portfolio, action: () => scrollToSection('portfolio') },
+    { key: 'portfolio', label: t.nav.portfolio, action: () => scrollToSection('testimonials') },
     { key: 'about', label: t.nav.about, action: () => scrollToSection('about') },
     { key: 'services', label: t.nav.services, action: () => scrollToSection('services') },
     {
